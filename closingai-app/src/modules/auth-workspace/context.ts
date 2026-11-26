@@ -14,6 +14,19 @@ export async function requireWorkspaceContext(
   | { ok: true; ctx: WorkspaceContext; supabase: Awaited<ReturnType<typeof createSupabaseServerClient>> }
   | { ok: false; response: NextResponse }
 > {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        {
+          error:
+            "Supabase belum dikonfigurasi. Tambahkan NEXT_PUBLIC_SUPABASE_URL dan NEXT_PUBLIC_SUPABASE_ANON_KEY di Environment Variables Vercel, lalu daftar/login di /register.",
+        },
+        { status: 503 }
+      ),
+    };
+  }
+
   const supabase = await createSupabaseServerClient();
   const {
     data: { user },
@@ -23,7 +36,10 @@ export async function requireWorkspaceContext(
   if (authError || !user) {
     return {
       ok: false,
-      response: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
+      response: NextResponse.json(
+        { error: "Unauthorized — Silakan login atau daftar akun terlebih dahulu di /login." },
+        { status: 401 }
+      ),
     };
   }
 
