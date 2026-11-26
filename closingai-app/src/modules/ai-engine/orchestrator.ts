@@ -1,5 +1,5 @@
 import { google } from "@ai-sdk/google";
-import { openai } from "@ai-sdk/openai";
+import { createOpenAI, openai } from "@ai-sdk/openai";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { generateText } from "ai";
 import { buildWorkspaceAITools } from "@/modules/ai-engine/tools";
@@ -29,6 +29,14 @@ export type AISalesReplyResult = {
 };
 
 function selectLanguageModel() {
+  if (process.env.OPENROUTER_API_KEY) {
+    const openrouter = createOpenAI({
+      baseURL: "https://openrouter.ai/api/v1",
+      apiKey: process.env.OPENROUTER_API_KEY,
+    });
+    const modelId = process.env.OPENROUTER_MODEL || "openrouter/free";
+    return { model: openrouter(modelId), name: `openrouter:${modelId}` };
+  }
   if (process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
     return { model: google("gemini-2.0-flash"), name: "google:gemini-2.0-flash" };
   }
@@ -110,7 +118,7 @@ export async function runAISalesAssistant(
   if (!selected) {
     return {
       replyText:
-        "API key AI resmi (GOOGLE_GENERATIVE_AI_API_KEY atau OPENAI_API_KEY) belum dikonfigurasi di server.",
+        "API key AI (OPENROUTER_API_KEY, GOOGLE_GENERATIVE_AI_API_KEY, atau OPENAI_API_KEY) belum dikonfigurasi di server.",
       intent,
       confidence: 0,
       handoffTriggered: true,
