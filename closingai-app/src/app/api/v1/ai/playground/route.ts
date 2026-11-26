@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { hasSupabasePublicEnv } from "@/lib/env";
 import {
   runAISalesAssistant,
   runDemoPlaygroundAssistant,
@@ -44,9 +45,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const hasSupabase = Boolean(
-      process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-    );
+    const hasSupabase = hasSupabasePublicEnv();
 
     if (!hasSupabase) {
       const ip = req.headers.get("x-forwarded-for") ?? "local";
