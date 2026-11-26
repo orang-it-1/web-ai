@@ -35,7 +35,10 @@ export async function GET() {
       .eq("payment_status", "paid"),
   ]);
 
-  const paidRevenueIdr = (paidOrders ?? []).reduce((sum, o) => sum + (o.total_idr ?? 0), 0);
+  const paidRevenueIdr = (paidOrders ?? []).reduce(
+    (sum: number, o: { total_idr?: number | null }) => sum + (o.total_idr ?? 0),
+    0
+  );
 
   return NextResponse.json({
     funnel: {

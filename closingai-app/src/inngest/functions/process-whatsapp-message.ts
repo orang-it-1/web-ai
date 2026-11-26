@@ -4,22 +4,21 @@ import { createSupabaseServiceClient } from "@/lib/supabase/server";
 import { runAISalesAssistant } from "@/modules/ai-engine/orchestrator";
 import { sendWhatsAppTextMessage } from "@/modules/whatsapp/meta-client";
 
-type WhatsAppInboundEvent = {
-  data: {
-    workspaceId: string;
-    conversationId: string;
-    contactPhone: string;
-    whatsappAccountId: string;
-    messageBody: string;
-  };
+type WhatsAppInboundData = {
+  workspaceId: string;
+  conversationId: string;
+  contactPhone: string;
+  whatsappAccountId: string;
+  messageBody: string;
 };
 
 export const processWhatsAppMessage = inngest.createFunction(
   { id: "process-whatsapp-message", retries: 3 },
   { event: "whatsapp/message.received" },
-  async ({ event }: { event: WhatsAppInboundEvent }) => {
+  async ({ event }) => {
     const supabase = createSupabaseServiceClient();
-    const { workspaceId, conversationId, contactPhone, whatsappAccountId, messageBody } = event.data;
+    const { workspaceId, conversationId, contactPhone, whatsappAccountId, messageBody } =
+      event.data as WhatsAppInboundData;
 
     // 1. Check conversation AI mode (never auto-reply if human took over).
     const { data: convo } = await supabase
