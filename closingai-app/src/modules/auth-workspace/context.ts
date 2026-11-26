@@ -1,0 +1,65 @@
+import { NextResponse } from "next/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+
+export type WorkspaceContext = {
+  userId: string;
+  email: string;
+  workspaceId: string;
+  role: "owner" | "admin" | "sales" | "support" | "analyst";
+};
+
+export async function requireWorkspaceContext(
+  allowedRoles?: WorkspaceContext["role"][]
+): Promise<
+  | { ok: true; ctx: WorkspaceContext; supabase: Awaited<ReturnType<typeof createSupabaseServerClient>> }
+  | { ok: false; response: NextResponse }
+> {
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    return {
+      ok: false,
+      response: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
+    };
+  }
+
+  const { data: membership, error: memberError } = await supabase
+    .from("workspace_members")
+    .select("workspace_id, role")
+    .eq("user_id", user.id)
+    .limit(1)
+    .maybeSingle();
+
+  if (memberError || !membership) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: "Workspace membership not found. Complete onboarding first." },
+        { status: 403 }
+      ),
+    };
+  }
+
+  const role = membership.role as WorkspaceContext["role"];
+  if (allowedRoles && !allowedRoles.includes(role)) {
+    return {
+      ok: false,
+      response: NextResponse.json({ error: "Forbidden for your role" }, { status: 403 }),
+    };
+  }
+
+  return {
+    ok: true,
+    supabase,
+    ctx: {
+      userId: user.id,
+      email: user.email ?? "",
+      workspaceId: membership.workspace_id,
+      role,
+    },
+  };
+}
