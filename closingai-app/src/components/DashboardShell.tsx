@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageCircle,
   Package,
   Settings,
   ShoppingBag,
@@ -31,6 +32,7 @@ const NAV_ITEMS = [
   { href: "/dashboard/ai-playground", label: "AI Playground", icon: Bot },
   { href: "/dashboard/knowledge", label: "Knowledge Base", icon: BookOpen },
   { href: "/dashboard/analytics", label: "Analytics", icon: BarChart3 },
+  { href: "/dashboard/whatsapp", label: "WhatsApp", icon: MessageCircle },
   { href: "/dashboard/team", label: "Team", icon: UserSquare2 },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ];

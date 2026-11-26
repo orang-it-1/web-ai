@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 export default function SettingsPage() {
@@ -13,13 +14,6 @@ export default function SettingsPage() {
   const [defaultMode, setDefaultMode] = useState("auto");
   const [customInstructions, setCustomInstructions] = useState("");
   const [aiSavedMsg, setAiSavedMsg] = useState<string | null>(null);
-
-  // WhatsApp State
-  const [wabaId, setWabaId] = useState("");
-  const [phoneNumberId, setPhoneNumberId] = useState("");
-  const [displayPhone, setDisplayPhone] = useState("");
-  const [accessToken, setAccessToken] = useState("");
-  const [waStatus, setWaStatus] = useState<string | null>(null);
 
   // Billing State
   const [billingMsg, setBillingMsg] = useState<string | null>(null);
@@ -61,27 +55,6 @@ export default function SettingsPage() {
     });
     const data = await res.json().catch(() => ({}));
     setAiSavedMsg(res.ok ? "Pengaturan AI tersimpan." : data.error ?? "Gagal menyimpan pengaturan AI.");
-  }
-
-  async function handleConnectWhatsApp(e: React.FormEvent) {
-    e.preventDefault();
-    setWaStatus(null);
-    const res = await fetch("/api/v1/whatsapp/connect", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        wabaId,
-        phoneNumberId,
-        displayPhoneNumber: displayPhone,
-        accessToken,
-      }),
-    });
-    const data = await res.json().catch(() => ({}));
-    setWaStatus(
-      res.ok
-        ? `WhatsApp terhubung (${data.account?.display_phone_number}). Token terenkripsi.`
-        : data.error ?? "Gagal menghubungkan WhatsApp."
-    );
   }
 
   async function handleUpgrade(planId: "starter" | "pro" | "business") {
@@ -161,6 +134,31 @@ export default function SettingsPage() {
               <option value="direct">Direct Selling</option>
             </select>
           </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">Bahasa</label>
+            <select
+              value={language}
+              onChange={(e) => setLanguage(e.target.value)}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+            >
+              <option value="id">Bahasa Indonesia</option>
+              <option value="en">English</option>
+              <option value="mixed">Bahasa Campuran</option>
+              <option value="auto">Auto-Detect</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">Panjang Jawaban</label>
+            <select
+              value={responseStyle}
+              onChange={(e) => setResponseStyle(e.target.value)}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+            >
+              <option value="short">Singkat</option>
+              <option value="balanced">Seimbang</option>
+              <option value="detailed">Detail</option>
+            </select>
+          </div>
           <div className="sm:col-span-2">
             <label className="block text-xs font-semibold text-slate-600 mb-1">Greeting Awal</label>
             <input
@@ -191,51 +189,21 @@ export default function SettingsPage() {
         {aiSavedMsg && <p className="text-xs font-medium text-growthGreen">{aiSavedMsg}</p>}
       </section>
 
-      {/* WhatsApp Cloud API Connect */}
-      <section className="rounded-xl bg-white border border-slate-200 p-6 space-y-4">
-        <h2 className="font-bold text-lg">Meta WhatsApp Cloud API</h2>
-        <p className="text-xs text-slate-600">
-          Token akses dienkripsi dengan AES-256-GCM di server. Webhook URL:{" "}
-          <code className="bg-slate-100 px-1.5 py-0.5 rounded">/api/v1/whatsapp/webhook</code>
-        </p>
-        <form onSubmit={handleConnectWhatsApp} className="grid sm:grid-cols-2 gap-3">
-          <input
-            required
-            value={wabaId}
-            onChange={(e) => setWabaId(e.target.value)}
-            placeholder="WABA ID"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
-          />
-          <input
-            required
-            value={phoneNumberId}
-            onChange={(e) => setPhoneNumberId(e.target.value)}
-            placeholder="Phone Number ID"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
-          />
-          <input
-            required
-            value={displayPhone}
-            onChange={(e) => setDisplayPhone(e.target.value)}
-            placeholder="Display Phone (+62812...)"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
-          />
-          <input
-            required
-            type="password"
-            value={accessToken}
-            onChange={(e) => setAccessToken(e.target.value)}
-            placeholder="Permanent System User Access Token"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
-          />
-          <button
-            type="submit"
-            className="sm:col-span-2 rounded-lg bg-emeraldDeep py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
-          >
-            Simpan &amp; Enkripsi Koneksi WhatsApp
-          </button>
-        </form>
-        {waStatus && <p className="text-xs font-medium text-growthGreen">{waStatus}</p>}
+      {/* WhatsApp Cloud API Shortcut */}
+      <section className="rounded-xl bg-white border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="font-bold text-lg">Meta WhatsApp Cloud API</h2>
+          <p className="text-xs text-slate-600 mt-1">
+            Kelola nomor WhatsApp Business, salin Webhook URL, dan kirim pesan test dari halaman
+            khusus WhatsApp Channels.
+          </p>
+        </div>
+        <Link
+          href="/dashboard/whatsapp"
+          className="shrink-0 rounded-lg bg-emeraldDeep px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
+        >
+          Kelola WhatsApp →
+        </Link>
       </section>
 
       {/* Billing & Upgrade */}
