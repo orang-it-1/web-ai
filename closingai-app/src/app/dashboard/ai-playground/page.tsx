@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Sparkles } from "lucide-react";
 
@@ -79,8 +80,16 @@ export default function AIPlaygroundPage() {
       </form>
 
       {error && (
-        <div className="rounded-xl bg-red-50 border border-red-200 p-4 text-sm text-red-700">
-          {error}
+        <div className="rounded-xl bg-red-50 border border-red-200 p-4 text-sm text-red-700 flex flex-wrap items-center justify-between gap-3">
+          <span>{error}</span>
+          {error.toLowerCase().includes("onboarding") && (
+            <Link
+              href="/onboarding"
+              className="rounded-lg bg-emeraldDeep px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+            >
+              Buat Workspace Sekarang →
+            </Link>
+          )}
         </div>
       )}
 

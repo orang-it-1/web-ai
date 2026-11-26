@@ -46,6 +46,16 @@ BEGIN
     RAISE EXCEPTION 'Authentication required to create workspace';
   END IF;
 
+  -- Backfill profile safely if user registered before trigger was installed.
+  INSERT INTO public.profiles (id, full_name, email)
+  SELECT
+    au.id,
+    COALESCE(au.raw_user_meta_data ->> 'full_name', ''),
+    COALESCE(au.email, '')
+  FROM auth.users au
+  WHERE au.id = v_user_id
+  ON CONFLICT (id) DO NOTHING;
+
   INSERT INTO public.workspaces (name, slug, business_category, description, created_by)
   VALUES (trim(p_name), lower(trim(p_slug)), p_business_category, p_description, v_user_id)
   RETURNING id INTO v_workspace_id;
