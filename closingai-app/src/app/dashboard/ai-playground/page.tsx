@@ -15,6 +15,7 @@ type PlaygroundResult = {
     temperature: string;
     reasons: string[];
   };
+  sandboxMode?: boolean;
 };
 
 export default function AIPlaygroundPage() {
@@ -84,22 +85,30 @@ export default function AIPlaygroundPage() {
       )}
 
       {result && (
-        <div className="grid md:grid-cols-3 gap-4">
-          <div className="md:col-span-2 rounded-xl bg-white border border-slate-200 p-5 space-y-3">
-            <p className="text-xs font-semibold uppercase text-slate-500">AI Output</p>
-            <p className="text-sm leading-relaxed whitespace-pre-wrap">{result.replyText}</p>
-          </div>
-          <div className="rounded-xl bg-white border border-slate-200 p-5 space-y-2 text-xs">
-            <p className="font-bold text-sm">Diagnostics</p>
-            <p>Model: <span className="font-mono">{result.modelUsed}</span></p>
-            <p>Intent: <span className="font-semibold">{result.intent}</span></p>
-            <p>Confidence: <span className="font-semibold">{Math.round(result.confidence * 100)}%</span></p>
-            <p>Handoff: <span className="font-semibold">{result.handoffTriggered ? "YES" : "NO"}</span></p>
-            <p>Tools: <span className="font-mono">{result.toolsUsed.join(", ") || "none"}</span></p>
-            <p>
-              Lead Score: <span className="font-bold text-growthGreen">{result.updatedLeadScore.score}</span> (
-              {result.updatedLeadScore.temperature})
-            </p>
+        <div className="space-y-3">
+          {result.sandboxMode && (
+            <div className="rounded-lg bg-mintHighlight/60 border border-growthGreen/30 px-4 py-2 text-xs text-emeraldDeep">
+              <strong>Mode Demo Sandbox:</strong> Menggunakan katalog contoh GlowSkin (hubungkan
+              Supabase di Vercel nanti untuk memakai katalog toko Anda sendiri).
+            </div>
+          )}
+          <div className="grid md:grid-cols-3 gap-4">
+            <div className="md:col-span-2 rounded-xl bg-white border border-slate-200 p-5 space-y-3">
+              <p className="text-xs font-semibold uppercase text-slate-500">AI Output</p>
+              <p className="text-sm leading-relaxed whitespace-pre-wrap">{result.replyText}</p>
+            </div>
+            <div className="rounded-xl bg-white border border-slate-200 p-5 space-y-2 text-xs">
+              <p className="font-bold text-sm">Diagnostics</p>
+              <p>Model: <span className="font-mono">{result.modelUsed}</span></p>
+              <p>Intent: <span className="font-semibold">{result.intent}</span></p>
+              <p>Confidence: <span className="font-semibold">{Math.round(result.confidence * 100)}%</span></p>
+              <p>Handoff: <span className="font-semibold">{result.handoffTriggered ? "YES" : "NO"}</span></p>
+              <p>Tools: <span className="font-mono">{result.toolsUsed.join(", ") || "none"}</span></p>
+              <p>
+                Lead Score: <span className="font-bold text-growthGreen">{result.updatedLeadScore.score}</span> (
+                {result.updatedLeadScore.temperature})
+              </p>
+            </div>
           </div>
         </div>
       )}

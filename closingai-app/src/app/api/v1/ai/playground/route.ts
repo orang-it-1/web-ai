@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { runAISalesAssistant } from "@/modules/ai-engine/orchestrator";
+import {
+  runAISalesAssistant,
+  runDemoPlaygroundAssistant,
+} from "@/modules/ai-engine/orchestrator";
 import { requireWorkspaceContext } from "@/modules/auth-workspace/context";
 
 const playgroundSchema = z.object({
@@ -16,10 +19,21 @@ const playgroundSchema = z.object({
     .optional(),
 });
 
-export async function POST(req: Request) {
-  const auth = await requireWorkspaceContext();
-  if (!auth.ok) return auth.response;
+const sandboxHits = new Map<string, { count: number; resetAt: number }>();
 
+function checkSandboxRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const entry = sandboxHits.get(ip);
+  if (!entry || entry.resetAt < now) {
+    sandboxHits.set(ip, { count: 1, resetAt: now + 60_000 });
+    return true;
+  }
+  if (entry.count >= 12) return false;
+  entry.count += 1;
+  return true;
+}
+
+export async function POST(req: Request) {
   try {
     const body = await req.json();
     const parsed = playgroundSchema.safeParse(body);
@@ -29,6 +43,28 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
+
+    const hasSupabase = Boolean(
+      process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+    );
+
+    if (!hasSupabase) {
+      const ip = req.headers.get("x-forwarded-for") ?? "local";
+      if (!checkSandboxRateLimit(ip)) {
+        return NextResponse.json(
+          { error: "Terlalu banyak percobaan demo dalam 1 menit. Tunggu sebentar." },
+          { status: 429 }
+        );
+      }
+      const demoResult = await runDemoPlaygroundAssistant(
+        parsed.data.message,
+        parsed.data.history
+      );
+      return NextResponse.json(demoResult);
+    }
+
+    const auth = await requireWorkspaceContext();
+    if (!auth.ok) return auth.response;
 
     const result = await runAISalesAssistant({
       supabase: auth.supabase,
